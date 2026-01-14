@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barbaros Market | Tam Sistem</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: white; min-height: 100vh; }
+        
+        /* GİRİŞ VE KAYIT EKRANI */
+        #auth-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9)), url('https://images.unsplash.com/photo-1542838132-92c53300491e?w=1350');
+            background-size: cover; display: flex; justify-content: center; align-items: center; z-index: 9999;
+        }
+        .auth-card { background: #1e293b; padding: 30px; border-radius: 20px; width: 380px; border: 2px solid #fbbf24; text-align: center; box-shadow: 0 0 50px rgba(0,0,0,0.8); }
+
+        /* SAYFALAR */
+        #market-page, #admin-page { display: none; padding: 30px; animation: fadeIn 0.4s ease; }
+        .header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 20px; border-radius: 15px; border-bottom: 4px solid #fbbf24; margin-bottom: 25px; }
+
+        .main-layout { display: flex; gap: 30px; }
+        .products-grid { flex: 3; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: #1e293b; border-radius: 15px; border: 1px solid #334155; overflow: hidden; text-align: center; transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); border-color: #fbbf24; }
+
+        /* SEPET VE TABLO */
+        .cart-area { flex: 1; background: #1e293b; border-radius: 15px; padding: 20px; border: 2px solid #fbbf24; height: fit-content; position: sticky; top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #1e293b; }
+        th, td { border: 1px solid #334155; padding: 12px; text-align: left; }
+        th { background: #0f172a; color: #fbbf24; }
+
+        /* ELEMENTLER */
+        input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: none; background: #0f172a; color: white; }
+        .btn-gold { background: #fbbf24; color: #0f172a; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.3s; }
+        .btn-gold:hover { background: #f59e0b; box-shadow: 0 0 15px #fbbf24; }
+        .toggle-text { margin-top: 15px; cursor: pointer; color: #94a3b8; font-size: 0.9rem; text-decoration: underline; display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div id="auth-screen">
+    <div class="auth-card" id="login-box">
+        <h1 style="color: #fbbf24; margin-bottom: 15px;">Giriş Yap</h1>
+        <input type="email" id="log-email" placeholder="E-posta">
+        <input type="password" id="log-pass" placeholder="Şifre">
+        <button class="btn-gold" onclick="girisYap()">MARKETE GİR</button>
+        <span class="toggle-text" onclick="ekranDegistir()">Hesabın yok mu? Kayıt Ol</span>
+    </div>
+
+    <div class="auth-card" id="register-box" style="display:none;">
+        <h1 style="color: #fbbf24; margin-bottom: 15px;">Kayıt Ol</h1>
+        <input type="email" id="reg-email" placeholder="E-posta">
+        <input type="password" id="reg-pass" placeholder="Şifre (En az 6 karakter)">
+        <button class="btn-gold" onclick="kayitOl()">HESAP OLUŞTUR</button>
+        <span class="toggle-text" onclick="ekranDegistir()">Zaten üye misin? Giriş Yap</span>
+    </div>
+</div>
+
+<div id="market-page">
+    <div class="header">
+        <h1>🏬 BARBAROS MARKET</h1>
+        <span id="user-display" style="color:#fbbf24; font-weight:bold;"></span>
+        <button onclick="location.reload()" style="background:#ef4444; color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer;">Çıkış</button>
+    </div>
+    <div class="main-layout">
+        <div class="products-grid">
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=400" style="width:100%; height:180px; object-fit:cover;">
+                <div style="padding:15px;"><h3>Kalem</h3><h2 style="color:#fbbf24;">10 TL</h2><button class="btn-gold" onclick="sepeteEkle('Kalem', 10)">Ekle</button></div>
+            </div>
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400" style="width:100%; height:180px; object-fit:cover;">
+                <div style="padding:15px;"><h3>Tost</h3><h2 style="color:#fbbf24;">40 TL</h2><button class="btn-gold" onclick="sepeteEkle('Tost', 40)">Ekle</button></div>
+            </div>
+        </div>
+        <div class="cart-area">
+            <h2>🛒 Sepetim</h2>
+            <div id="cart-items" style="margin:15px 0;"></div>
+            <hr style="border:1px solid #334155">
+            <h3 style="margin-top:10px;">Toplam: <span id="total-price">0</span> TL</h3>
+            <button class="btn-gold" style="background:#22c55e; color:white; margin-top:15px;" onclick="siparisVer()">SİPARİŞİ TAMAMLA</button>
+        </div>
+    </div>
+</div>
+
+<div id="admin-page">
+    <div class="header">
+        <h1>🛡️ ADMİN PANELİ</h1>
+        <button onclick="location.reload()" style="background:#ef4444; color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer;">Çıkış</button>
+    </div>
+    <div style="background:#1e293b; padding:25px; border-radius:15px; border:2px solid #fbbf24;">
+        <h2 style="margin-bottom:15px;">Gelen Siparişler</h2>
+        <table>
+            <thead><tr><th>Müşteri</th><th>Ürünler</th><th>Tutar</th><th>Zaman</th></tr></thead>
+            <tbody id="orders-body"></tbody>
+        </table>
+        <button class="btn-gold" style="margin-top:20px; width:200px; background:#ef4444; color:white;" onclick="siparisTemizle()">LİSTEYİ SİL</button>
+    </div>
+</div>
+
+<script>
+    let sepet = [];
+    let aktifKullanici = "";
+    const ADMIN_MAIL = "mehmetefeozel0@gmail.com";
+
+    function ekranDegistir() {
+        const l = document.getElementById('login-box');
+        const r = document.getElementById('register-box');
+        l.style.display = l.style.display === "none" ? "block" : "none";
+        r.style.display = r.style.display === "none" ? "block" : "none";
+    }
+
+    function kayitOl() {
+        const email = document.getElementById('reg-email').value.trim();
+        const pass = document.getElementById('reg-pass').value.trim();
+        if(!email.includes("@") || pass.length < 6) { alert("Geçerli e-posta ve 6 karakterli şifre gir!"); return; }
+        localStorage.setItem(email, pass);
+        alert("Kayıt Başarılı! Şimdi giriş yapabilirsin.");
+        ekranDegistir();
+    }
+
+    function girisYap() {
+        const email = document.getElementById('log-email').value.trim();
+        const pass = document.getElementById('log-pass').value.trim();
+        const kayitliSifre = localStorage.getItem(email);
+
+        if(email === ADMIN_MAIL) {
+            document.getElementById('auth-screen').style.display = "none";
+            document.getElementById('admin-page').style.display = "block";
+            adminGuncelle();
+            return;
+        }
+
+        if(kayitliSifre && kayitliSifre === pass) {
+            aktifKullanici = email;
+            document.getElementById('auth-screen').style.display = "none";
+            document.getElementById('market-page').style.display = "block";
+            document.getElementById('user-display').innerText = "👤 " + email;
+        } else {
+            alert("Hatalı e-posta veya şifre!");
+        }
+    }
+
+    function sepeteEkle(ad, fiyat) {
+        sepet.push({ad, fiyat});
+        let total = 0;
+        const list = document.getElementById('cart-items');
+        list.innerHTML = "";
+        sepet.forEach(i => {
+            list.innerHTML += `<div style="display:flex; justify-content:space-between"><span>${i.ad}</span><b>${i.fiyat} TL</b></div>`;
+            total += i.fiyat;
+        });
+        document.getElementById('total-price').innerText = total;
+    }
+
+    function siparisVer() {
+        if(sepet.length === 0) return;
+        let orders = JSON.parse(localStorage.getItem("barbaros_orders") || "[]");
+        orders.push({
+            user: aktifKullanici,
+            items: sepet.map(s => s.ad).join(", "),
+            total: document.getElementById('total-price').innerText,
+            time: new Date().toLocaleTimeString()
+        });
+        localStorage.setItem("barbaros_orders", JSON.stringify(orders));
+        alert("Sipariş Admin'e iletildi!");
+        sepet = [];
+        document.getElementById('cart-items').innerHTML = "";
+        document.getElementById('total-price').innerText = "0";
+    }
+
+    function adminGuncelle() {
+        const body = document.getElementById('orders-body');
+        let orders = JSON.parse(localStorage.getItem("barbaros_orders") || "[]");
+        body.innerHTML = orders.length === 0 ? "<tr><td colspan='4'>Sipariş yok.</td></tr>" : "";
+        orders.forEach(o => {
+            body.innerHTML += `<tr><td>${o.user}</td><td>${o.items}</td><td>${o.total} TL</td><td>${o.time}</td></tr>`;
+        });
+    }
+
+    function siparisTemizle() {
+        if(confirm("Silinsin mi?")) { localStorage.removeItem("barbaros_orders"); adminGuncelle(); }
+    }
+</script>
+</body>
+</html>
